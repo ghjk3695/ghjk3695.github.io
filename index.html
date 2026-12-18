@@ -98,6 +98,24 @@
     header p { margin-top: .3rem; color: var(--muted); font-size: 18px; line-height: 1.35; }
     address { display: flex; flex-wrap: wrap; gap: .3rem 1.05rem; margin-top: .85rem; }
     address, .more { font: 600 14.5px/1.4 var(--ui); letter-spacing: normal; }
+    .contact { position: relative; }
+    .email {
+      display: inline-flex; align-items: center; gap: .34em; vertical-align: top;
+      border: 0; padding: 0; margin: 0; background: none; color: var(--label);
+      font: inherit; cursor: copy; -webkit-appearance: none; appearance: none;
+    }
+    .email span {
+      text-decoration: underline 1px var(--rule); text-underline-offset: .2em;
+      -webkit-user-select: text; user-select: text;
+    }
+    .email svg { width: 1em; height: 1em; }
+    .email:hover, .email:focus-visible { color: var(--ink); }
+    .email:focus-visible { outline: 2px solid var(--label); outline-offset: 3px; }
+    .copy-status:not(:empty) {
+      position: absolute; bottom: calc(100% + .35rem); left: 0;
+      font: 600 12px/1.5 var(--ui); color: white; background: var(--ink);
+      padding: .14rem .5rem; border-radius: .25rem; white-space: nowrap; pointer-events: none;
+    }
     main > p + p { margin-top: .8rem; }
     a {
       color: var(--label);
@@ -145,8 +163,10 @@
     }
     section[aria-labelledby="papers"] li { grid-template-columns: clamp(8.75rem, 19vw, 10.75rem) minmax(0,1fr); column-gap: 1.4rem; }
     section[aria-labelledby="papers"] .venue {
-      font-size: 13px; text-transform: none; letter-spacing: normal; text-wrap: balance;
+      font-size: 13px; text-transform: none; letter-spacing: normal; text-wrap: balance; color: var(--muted);
     }
+    section[aria-labelledby="papers"] li > div:not(.venue) > a { font-weight: 600; }
+    section[aria-labelledby="papers"] .citation b { color: var(--label); font-weight: 700; }
     .thesis { display: inline-block; }
     time { display: block; color: var(--muted); font-weight: 500; }
     li > div:not(.venue) > a, li h3 {
@@ -178,7 +198,7 @@
       h1 { font-size: clamp(1.4rem, 6.8vw, 2rem); }
       header p { margin-top: .3rem; font-size: clamp(13px, 3.8vw, 16px); line-height: 1.35; }
       address { font-size: 13px; gap: .3rem .85rem; margin-top: .5rem; }
-      address a:first-child { flex-basis: 100%; }
+      .contact { flex-basis: 100%; }
       main > p + p { margin-top: .75rem; }
       section { margin-top: 2.6rem; }
       h2 { margin-bottom: .25rem; }
@@ -194,7 +214,7 @@
     }
     @media print {
       :root { color-scheme: light; --pad: 0px; }
-      .more, .section-head > a { display: none; }
+      .more, .section-head > a, .email svg, .copy-status { display: none; }
       .section-head { break-after: avoid; }
       body { font-size: 11pt; background: white; }
       main { width: 100%; padding: 0; }
@@ -214,7 +234,16 @@
         <h1>Hao-Ren Yao</h1>
         <p>Co-Founder &amp; <span>Chief Operating Officer, <a href="https://xlue.com/">Xlue</a></span></p>
         <address>
-          <a href="mailto:haoren@xlue.ai">haoren@xlue.ai</a>
+          <span class="contact">
+            <button type="button" class="email" aria-label="Copy email address haoren@xlue.ai" title="Copy email address">
+              <span>haoren@xlue.ai</span>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                <rect x="5.4" y="5.4" width="8.4" height="9" rx="1.5"/>
+                <path d="M3.5 10.6H3A1.5 1.5 0 0 1 1.5 9.1V3A1.5 1.5 0 0 1 3 1.5h5.7A1.5 1.5 0 0 1 10.2 3v.5"/>
+              </svg>
+            </button>
+            <span class="copy-status" role="status" aria-live="polite"></span>
+          </span>
           <a href="https://scholar.google.com/citations?user=Gk44wcMAAAAJ&amp;hl=en">Google Scholar</a>
           <a href="https://www.linkedin.com/in/haorenyao/">LinkedIn</a>
         </address>
@@ -244,7 +273,7 @@
     <p>Before moving to the US, I was a member of the
       <a href="https://en.wikipedia.org/wiki/Republic_of_China_Marine_Corps">Taiwan Marine Corps</a>.</p>
 
-    <p>I’ve always looked up to my father, <a href="https://math.nsysu.edu.tw/p/405-1183-10769,c8612.php?Lang=en">Prof.&nbsp;Jen-Chih Yao</a>, a world-renowned mathematician. He inspired me to pursue research, a path that eventually led me to co-found Xlue.</p>
+    <p>I’ve always looked up to my father, <a href="https://scholar.google.com/citations?hl=en&amp;user=qgMuPMIAAAAJ" target="_blank" rel="noopener">Prof.&nbsp;Jen-Chih Yao</a>, a world-renowned mathematician. He inspired me to pursue research, a path that eventually led me to co-found Xlue.</p>
 
     <section aria-labelledby="papers">
       <div class="section-head">
@@ -463,6 +492,42 @@
     </section>
     <p class="more"><a href="#top">Back to top</a></p>
   </main>
+  <script>
+    const emailButton = document.querySelector('.email');
+    const emailText = emailButton.querySelector('span');
+    const copyStatus = document.querySelector('.copy-status');
+    let statusTimer;
+
+    // Some embedded pages lack access to the asynchronous clipboard API.
+    function copySelection() {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(emailText);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      try {
+        if (!document.execCommand('copy')) return false;
+        selection.removeAllRanges();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    emailButton.addEventListener('click', async () => {
+      let copied = false;
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(emailText.textContent);
+          copied = true;
+        } catch { /* Use the selected address if clipboard access is restricted. */ }
+      }
+      if (!copied) copied = copySelection();
+      clearTimeout(statusTimer);
+      copyStatus.textContent = copied ? 'Copied!' : 'Copy manually';
+      statusTimer = setTimeout(() => { copyStatus.textContent = ''; }, copied ? 1800 : 4000);
+    });
+  </script>
 </body>
 <!-- Embedded font: Open Sans
 Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans)
