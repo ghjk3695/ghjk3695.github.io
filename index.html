@@ -165,7 +165,7 @@
     section[aria-labelledby="papers"] .venue {
       font-size: 13px; text-transform: none; letter-spacing: normal; text-wrap: balance; color: var(--muted);
     }
-    section[aria-labelledby="papers"] li > div:not(.venue) > a { font-weight: 600; }
+    section[aria-labelledby="papers"] li > div:not(.venue) > :is(a, h3) { font-weight: 600; }
     section[aria-labelledby="papers"] .citation b { color: var(--label); font-weight: 700; }
     .thesis { display: inline-block; }
     time { display: block; color: var(--muted); font-weight: 500; }
@@ -281,6 +281,13 @@
         <a href="#patents">Jump to patents</a>
       </div>
       <ul>
+        <li>
+          <div class="venue">ICLR <time datetime="2027">2027 · Accepted</time></div>
+          <div>
+            <h3>HealthSAW: Scaling Health World Model with a Forecast-Driven Bottleneck</h3>
+            <span class="citation">Guolin Ke, Liwen Sun, Corby Rosset, <b>Hao-Ren Yao</b>, Ophir Frieder, Xiang Qian, and Chenyan Xiong.</span>
+          </div>
+        </li>
         <li>
           <div class="venue"><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Gk44wcMAAAAJ&amp;citation_for_view=Gk44wcMAAAAJ:qUcmZB5y_30C" title="Neural Networks · Google Scholar" aria-label="Neural Networks, 2026 on Google Scholar" target="_blank" rel="noopener">Neural Networks</a> <time datetime="2026">2026</time></div>
           <div>
